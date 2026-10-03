@@ -920,33 +920,113 @@
     clearTimeout(statusDebounce);
     statusDebounce = setTimeout(checkStatus, 500);
   }
+  // ---------------------------------------------------------------------------
+  // Attempt records are created on the FIRST ANSWER, never while typing details.
+  //
+  // checkStatus() runs while the student fills in their name and email. It uses a
+  // read-only database function (check_attempt_status) that creates nothing, so a
+  // half-typed or mistyped email can never leave a phantom student or attempt behind.
+  // It still does its old jobs: shows the lock screen, restores a test in progress,
+  // shows the "finish your modules first" screen, and starts the clock on timed tests.
+  //
+  // ensureAttempt() is what actually creates the record (via start_or_resume_attempt).
+  // autosave() calls it the first time an answer has been entered, and submitTest()
+  // calls it as a safety net in case the connection dropped earlier.
+  // ---------------------------------------------------------------------------
+  const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  let testBegun = false;      // true once the look-up says this student may sit the test
+  let ensurePromise = null;   // stops two record-creation calls racing each other
+
+  function showModulesIncomplete(n) {
+    const screen = document.getElementById('modules-incomplete-screen');
+    if (!screen) { showScreen('locked-screen'); return; }
+    const el = document.getElementById('incomplete-count');
+    if (el) el.textContent = n === 1 ? '1 module test' : `${n} module tests`;
+    showScreen('modules-incomplete-screen');
+  }
+
+  function beginClock() {
+    testBegun = true;
+    if (typeof startTimer === 'function' && !document.hidden) startTimer();
+  }
+
   async function checkStatus() {
     const { name, email } = getDetails();
-    if (!name || !email || !email.includes('@') || statusCheckInFlight || attemptStarted) return;
+    if (!name || !EMAIL_OK.test(email) || statusCheckInFlight || attemptStarted) return;
     const client = getClient();
     if (!client) { console.warn('Backend unavailable: cannot verify attempt status yet.'); return; }
     statusCheckInFlight = true;
     try {
-      const { data, error } = await client.rpc('start_or_resume_attempt', {
-        p_test_slug: TEST_SLUG, p_first_name: name.split(' ')[0] || name,
-        p_last_name: name.split(' ').slice(1).join(' ') || '-', p_email: email,
+      const { data, error } = await client.rpc('check_attempt_status', {
+        p_test_slug: TEST_SLUG, p_email: email,
       });
-      if (error) { console.warn('status check error', error); return; }
+      if (error || !data) { console.warn('status check error', error); return; }
       if (data.status === 'locked') {
         showScreen('locked-screen');
-      } else if (data.status === 'resumed') {
-        attemptStarted = true;
-        userAnswers = (data.answers || []).length ? data.answers.map(a => a.userAnswer || '') : userAnswers;
-        currentQ = Math.min(data.current_question_index || 0, questions.length - 1);
-        renderQuestion();
-      } else if (data.status === 'started') {
-        attemptStarted = true;
+      } else if (data.status === 'modules_incomplete') {
+        showModulesIncomplete(data.incomplete_count || 0);
+      } else if (data.status === 'resumable') {
+        // A test already in progress: reopen it. This creates nothing new.
+        await ensureAttempt();
+      } else if (data.status === 'new') {
+        beginClock();
       }
     } catch (err) {
       console.warn('Could not verify attempt status (offline?)', err);
     } finally {
       statusCheckInFlight = false;
     }
+  }
+
+  // Returns 'ok' (record exists), 'blocked' (locked or gated, screen already shown)
+  // or 'failed' (could not reach the server).
+  function ensureAttempt() {
+    if (attemptStarted) return Promise.resolve('ok');
+    if (ensurePromise) return ensurePromise;
+    const { name, email } = getDetails();
+    const client = getClient();
+    if (!name || !EMAIL_OK.test(email) || !client) return Promise.resolve('failed');
+    ensurePromise = (async () => {
+      try {
+        const { data, error } = await client.rpc('start_or_resume_attempt', {
+          p_test_slug: TEST_SLUG, p_first_name: name.split(' ')[0] || name,
+          p_last_name: name.split(' ').slice(1).join(' ') || '-', p_email: email,
+        });
+        if (error || !data) { console.warn('could not start attempt', error); return 'failed'; }
+        if (data.status === 'locked') { showScreen('locked-screen'); return 'blocked'; }
+        if (data.status === 'modules_incomplete') { showModulesIncomplete(data.incomplete_count || 0); return 'blocked'; }
+        if (data.status === 'resumed') {
+          attemptStarted = true;
+          const saved = (data.answers || []).map(a => a.userAnswer || '');
+          const typedSomething = userAnswers.some(a => a && String(a).trim());
+          if (!typedSomething && saved.length) {
+            userAnswers = saved;
+            currentQ = Math.min(data.current_question_index || 0, questions.length - 1);
+            renderQuestion();
+          }
+          if (typeof data.time_remaining_seconds === 'number' && typeof timeRemaining !== 'undefined') {
+            timeRemaining = data.time_remaining_seconds;
+            if (typeof updateTimerDisplay === 'function') updateTimerDisplay();
+          }
+          beginClock();
+          return 'ok';
+        }
+        if (data.status === 'started') {
+          // Timed tests: the clock has been running since the look-up, so keep the
+          // student's real remaining time. The autosave that follows records it.
+          attemptStarted = true;
+          beginClock();
+          return 'ok';
+        }
+        return 'failed';
+      } catch (err) {
+        console.warn('Could not start attempt (offline?)', err);
+        return 'failed';
+      } finally {
+        ensurePromise = null;
+      }
+    })();
+    return ensurePromise;
   }
   function normalise(str) {
     return str.trim().toLowerCase().replace(/,/g, '').replace(/\s+/g, ' ');
@@ -964,7 +1044,13 @@
     renderQuestion();
   }
   function autosave() {
-    if (!attemptStarted) return;
+    if (!attemptStarted) {
+      // First answer entered: this is the moment the attempt record is created.
+      if (userAnswers.some(a => a && String(a).trim())) {
+        ensureAttempt().then(r => { if (r === 'ok') autosave(); });
+      }
+      return;
+    }
     const { email } = getDetails();
     if (!email) return;
     const client = getClient();
@@ -1104,6 +1190,12 @@
       return;
     }
     try {
+      if (!attemptStarted) {
+        // Safety net: create the record now if it never got created earlier.
+        const r = await ensureAttempt();
+        if (r === 'blocked') { closePopup('popup-confirm'); return; }
+        if (r !== 'ok') throw new Error('Could not create attempt');
+      }
       const { data, error } = await client.rpc('submit_attempt', {
         p_test_slug: TEST_SLUG, p_email: email,
         p_score: earnedMarks, p_max_score: totalMarks,
