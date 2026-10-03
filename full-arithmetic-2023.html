@@ -538,8 +538,8 @@
     { num: 'Q36', course: "Fractions", text: "1/3 × 494 =", answers: ["164 2/3", "494/3", "164.6667"], points: 1 }
   ];
 
-  const SUPABASE_URL = 'https://qtclbjvxfyrkheyycyzp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0Y2xianZ4Znlya2hleXljeXpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NTg4NjMsImV4cCI6MjEwMjAzNDg2M30.guo6XSaSZML0DAV0HA1YtZ-QLdw2J3Xms8HflTBSePI';
+  const SUPABASE_URL = 'https://zjqykodcpvzxesvdamcc.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqcXlrb2RjcHZ6eGVzdmRhbWNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwNDQ4ODMsImV4cCI6MjEwNjYyMDg4M30.tEx58K8j_RKpDvESosLt4MZuJ-Nppk0inQXELQ602g0';
   const TEST_SLUG = 'full-arithmetic-2023';
   const TIMER_SECONDS_TOTAL = 1800;
   const PORTAL_URL = 'start.html';
@@ -966,7 +966,7 @@
     } catch (err) {
       console.warn('Submission error:', err);
       if (btn) { btn.disabled = false; btn.textContent = 'Yes, submit'; }
-      alert('Could not submit right now \u2014 please check your connection and try again.');
+      alert('Could not submit right now. Please check your connection and try again.');
       return;
     }
 

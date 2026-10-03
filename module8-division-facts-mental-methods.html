@@ -630,8 +630,8 @@
       { num:'Q6', text:'5,400 ÷ 9 =', answers:['600'], points:1, cat:'Division' },
   ];
 
-  const SUPABASE_URL = 'https://qtclbjvxfyrkheyycyzp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0Y2xianZ4Znlya2hleXljeXpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NTg4NjMsImV4cCI6MjEwMjAzNDg2M30.guo6XSaSZML0DAV0HA1YtZ-QLdw2J3Xms8HflTBSePI';
+  const SUPABASE_URL = 'https://zjqykodcpvzxesvdamcc.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqcXlrb2RjcHZ6eGVzdmRhbWNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwNDQ4ODMsImV4cCI6MjEwNjYyMDg4M30.tEx58K8j_RKpDvESosLt4MZuJ-Nppk0inQXELQ602g0';
   const TEST_SLUG = 'module8-division-facts-mental-methods';
   const MAX_RETRY_ATTEMPTS = 3;
   // Where "Back to lessons" sends students. Change this one line to point at
@@ -1001,7 +1001,7 @@
       console.warn('Submission error:', err);
       btn.disabled = false;
       btn.textContent = 'Yes, submit';
-      alert('Could not submit right now \u2014 please check your connection and try again.');
+      alert('Could not submit right now. Please check your connection and try again.');
       return;
     }
 
@@ -1024,7 +1024,7 @@
     ring.style.setProperty('--ring', ringColour);
     ring.innerHTML = `<span class="score-value">${earned}<span class="score-total">out of ${total}</span></span>`;
     document.getElementById('score-label').innerHTML =
-      `<span class="score-pct">${pct}%</span> \u2014 well done for completing the test!`;
+      `<span class="score-pct">${pct}%</span>. Well done for completing the test!`;
 
     const tbody = document.getElementById('results-body');
     tbody.innerHTML = '';

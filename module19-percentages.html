@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Module 19 — Percentages | Steps 2 Success</title>
+  <title>Module 19: Percentages | Steps 2 Success</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -503,7 +503,7 @@
   <a class="back-link" href="start.html">All tests</a>
   <a class="home-link" href="start.html" aria-label="Back to all tests" title="Back to all tests"><img src="logo_cropped.png" alt="Steps 2 Success" /></a>
   <div>
-    <h1>Module 19 — Percentages</h1>
+    <h1>Module 19: Percentages</h1>
     <p>End of Module Test</p>
   </div>
 </header>
@@ -529,7 +529,7 @@
     </div>
 
     <div class="disclaimer">
-      <p>&#9432; For large numbers, commas are optional but you cannot use a space.<br>Write <strong>2123</strong> or <strong>2,123</strong> — not <strong>2 123</strong>.</p>
+      <p>&#9432; For large numbers, commas are optional but you cannot use a space.<br>Write <strong>2123</strong> or <strong>2,123</strong>, not <strong>2 123</strong>.</p>
       <p>&#9432; If you don't know the answer, enter <strong>X</strong> and move on (not case-sensitive).</p>
     </div>
 
@@ -549,7 +549,7 @@
   <div id="review-screen">
     <div class="review-header">
       <h2>Review your answers</h2>
-      <p>Check everything looks right. Enter X for any question you want to leave blank — you cannot submit with empty answers.</p>
+      <p>Check everything looks right. Enter X for any question you want to leave blank. You cannot submit with empty answers.</p>
     </div>
     <div id="blank-warning" class="blank-warning" style="display:none">
       <strong>Empty answers found</strong>
@@ -579,7 +579,7 @@
     <div class="finish-bar" id="result-buttons">
       <button class="btn btn-primary" id="btn-review-incorrect" onclick="showReviewIncorrect()" style="display:none">Review incorrect answers</button>
       <button class="btn btn-outline" onclick="finishAndClose()">Back to lessons</button>
-      <p class="finish-hint">Opened this from a lesson in a new tab? You can just close this tab to go straight back &mdash; no need to click anything else.</p>
+      <p class="finish-hint">Opened this from a lesson in a new tab? You can just close this tab to go straight back. No need to click anything else.</p>
     </div>
   </div>
 
@@ -630,8 +630,8 @@
       { num:'Q6', text:'95% of 180 =', answers:['171'], points:1, cat:'Percentages' },
   ];
 
-  const SUPABASE_URL = 'https://qtclbjvxfyrkheyycyzp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0Y2xianZ4Znlya2hleXljeXpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NTg4NjMsImV4cCI6MjEwMjAzNDg2M30.guo6XSaSZML0DAV0HA1YtZ-QLdw2J3Xms8HflTBSePI';
+  const SUPABASE_URL = 'https://zjqykodcpvzxesvdamcc.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqcXlrb2RjcHZ6eGVzdmRhbWNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwNDQ4ODMsImV4cCI6MjEwNjYyMDg4M30.tEx58K8j_RKpDvESosLt4MZuJ-Nppk0inQXELQ602g0';
   const TEST_SLUG = 'module19-percentages';
   const MAX_RETRY_ATTEMPTS = 3;
   // Where "Back to lessons" sends students. Change this one line to point at
@@ -1001,7 +1001,7 @@
       console.warn('Submission error:', err);
       btn.disabled = false;
       btn.textContent = 'Yes, submit';
-      alert('Could not submit right now \u2014 please check your connection and try again.');
+      alert('Could not submit right now. Please check your connection and try again.');
       return;
     }
 
@@ -1024,7 +1024,7 @@
     ring.style.setProperty('--ring', ringColour);
     ring.innerHTML = `<span class="score-value">${earned}<span class="score-total">out of ${total}</span></span>`;
     document.getElementById('score-label').innerHTML =
-      `<span class="score-pct">${pct}%</span> \u2014 well done for completing the test!`;
+      `<span class="score-pct">${pct}%</span>. Well done for completing the test!`;
 
     const tbody = document.getElementById('results-body');
     tbody.innerHTML = '';

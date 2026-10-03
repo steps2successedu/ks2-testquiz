@@ -492,7 +492,7 @@
     { num: 'Q4', cat: "Addition", skill: "Addition", text: "293,517 + 61,846 =", answers: ["355363", "355,363"], points: 1 },
     { num: 'Q5', cat: "Subtraction & Inverse", skill: "Subtraction", text: "70,000 − 6,483 =", answers: ["63517", "63,517"], points: 1 },
     { num: 'Q6', cat: "Subtraction & Inverse", skill: "Subtraction", text: "620,000 − 74,385 =", answers: ["545615", "545,615"], points: 1 },
-    { num: 'Q7', cat: "Addition", skill: "Place value (partitioning)", text: "348,926 = 300,000 + 40,000 + ___ + 900 + 20 + 6", answers: ["8006", "8,006"], points: 1 },
+    { num: 'Q7', cat: "Addition", skill: "Place value (partitioning)", text: "348,926 = 300,000 + 40,000 + ___ + 900 + 20 + 6", answers: ["8000", "8,000"], points: 1 },
     { num: 'Q8', cat: "Subtraction & Inverse", skill: "Subtraction", text: "84,360 − 27,915 =", answers: ["56445", "56,445"], points: 1 },
     { num: 'Q9', cat: "Subtraction & Inverse", skill: "Subtraction", text: "512,734 − 78,259 =", answers: ["434475", "434,475"], points: 1 },
     { num: 'Q10', cat: "Addition", skill: "Addition", text: "5,628 + 3,764 =", answers: ["9392", "9,392"], points: 1 },
@@ -508,8 +508,8 @@
     { num: 'Q20', cat: "Subtraction & Inverse", skill: "Subtraction", text: "9,046 − 3,582 =", answers: ["5464", "5,464"], points: 1 }
   ];
 
-  const SUPABASE_URL = 'https://qtclbjvxfyrkheyycyzp.supabase.co';
-  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF0Y2xianZ4Znlya2hleXljeXpwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NTg4NjMsImV4cCI6MjEwMjAzNDg2M30.guo6XSaSZML0DAV0HA1YtZ-QLdw2J3Xms8HflTBSePI';
+  const SUPABASE_URL = 'https://zjqykodcpvzxesvdamcc.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpqcXlrb2RjcHZ6eGVzdmRhbWNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwNDQ4ODMsImV4cCI6MjEwNjYyMDg4M30.tEx58K8j_RKpDvESosLt4MZuJ-Nppk0inQXELQ602g0';
   const TEST_SLUG = 'addition-subtraction-course';
   const COURSE_NAME = 'Addition & Subtraction';
   const TIMER_SECONDS_TOTAL = 2400;
@@ -937,7 +937,7 @@
     } catch (err) {
       console.warn('Submission error:', err);
       if (btn) { btn.disabled = false; btn.textContent = 'Yes, submit'; }
-      alert('Could not submit right now \u2014 please check your connection and try again.');
+      alert('Could not submit right now. Please check your connection and try again.');
       return;
     }
 
@@ -956,7 +956,7 @@
     ring.textContent = `${earned}/${total}`;
     const label = document.getElementById('score-label');
     label.innerHTML = timedOut
-      ? `Time's up \u2014 your test was submitted automatically. You scored <strong>${earned} out of ${total}</strong>.`
+      ? `Time's up. Your test was submitted automatically. You scored <strong>${earned} out of ${total}</strong>.`
       : `You scored <strong>${earned} out of ${total}</strong>.`;
 
     const tbody = document.getElementById('results-body');
@@ -979,7 +979,7 @@
     const passed = (earned / total) > 0.5;
     if (passed) {
       note.className = 'certificate-note';
-      note.innerHTML = 'Well done \u2014 you\'ve earned a certificate for this course!';
+      note.innerHTML = 'Well done! You\'ve earned a certificate for this course!';
       certBtn.style.display = 'inline-block';
       certBtn.onclick = () => downloadCertificate(name, earned, total);
     } else {
