@@ -726,6 +726,13 @@
     };
   }
 
+  // A child is identified by email + first name + surname, so siblings can share
+  // a parent's email. Must split names the same way on every call.
+  function nameParts(n) {
+    const p = String(n || '').trim().split(/\s+/);
+    return { p_first_name: p[0] || '', p_last_name: p.slice(1).join(' ') || '-' };
+  }
+
   let statusDebounce;
   function maybeCheckStatus() {
     clearTimeout(statusDebounce);
@@ -770,7 +777,7 @@
     statusCheckInFlight = true;
     try {
       const { data, error } = await client.rpc('check_attempt_status', {
-        p_test_slug: TEST_SLUG, p_email: email,
+        p_test_slug: TEST_SLUG, p_email: email, ...nameParts(getDetails().name),
       });
       if (error || !data) { console.warn('status check error', error); return; }
       if (data.status === 'locked') {
@@ -801,8 +808,7 @@
     ensurePromise = (async () => {
       try {
         const { data, error } = await client.rpc('start_or_resume_attempt', {
-          p_test_slug: TEST_SLUG, p_first_name: name.split(' ')[0] || name,
-          p_last_name: name.split(' ').slice(1).join(' ') || '-', p_email: email,
+          p_test_slug: TEST_SLUG, ...nameParts(name), p_email: email,
         });
         if (error || !data) { console.warn('could not start attempt', error); return 'failed'; }
         if (data.status === 'locked') { showScreen('locked-screen'); return 'blocked'; }
@@ -873,7 +879,7 @@
     if (!client) return;
     const snapshot = questions.map((q, i) => ({ question: q.num, userAnswer: userAnswers[i] || '' }));
     client.rpc('save_progress', {
-      p_test_slug: TEST_SLUG, p_email: email,
+      p_test_slug: TEST_SLUG, p_email: email, ...nameParts(getDetails().name),
       p_current_question_index: currentQ, p_answers: snapshot,
       p_time_remaining_seconds: timeRemaining,
     }).then(({ error }) => { if (error) console.warn('autosave failed', error); });
@@ -1034,7 +1040,7 @@
         if (r !== 'ok') throw new Error('Could not create attempt');
       }
       const { data, error } = await client.rpc('submit_attempt', {
-        p_test_slug: TEST_SLUG, p_email: email,
+        p_test_slug: TEST_SLUG, p_email: email, ...nameParts(getDetails().name),
         p_score: earnedMarks, p_max_score: totalMarks,
         p_time_taken_seconds: TIMER_SECONDS_TOTAL - timeRemaining, p_answers: answerDetails,
       });

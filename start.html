@@ -687,6 +687,7 @@
     *, *::before, *::after { transition: none !important; animation: none !important; }
   }
 .login-privacy{margin:14px 0 0;font-size:.82rem;line-height:1.5;color:#5b6077}.login-privacy a{color:#1800AB}
+.field-hint{margin:6px 0 0;font-size:.8rem;line-height:1.45;color:#5b6077}
 </style>
 </head>
 <body>
@@ -719,6 +720,7 @@
           <div class="field">
             <label for="in-email">Your grown-up's email address</label>
             <input type="email" id="in-email" placeholder="e.g. parent@email.com" autocomplete="email" />
+            <p class="field-hint">Brothers and sisters can use the same grown-up's email. Just type your own full name, the same way every time.</p>
           </div>
           <button type="submit" class="btn-gold">Continue to my tests</button>
         </form>
@@ -1017,11 +1019,17 @@
   const CLOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
   const LOCK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg>';
 
-  async function loadProgress(email) {
+
+  // A child is identified by email + first name + surname (same split as the test pages).
+  function nameParts(n) {
+    const p = String(n || '').trim().split(/\s+/);
+    return { p_first_name: p[0] || '', p_last_name: p.slice(1).join(' ') || '-' };
+  }
+  async function loadProgress(email, name) {
     const client = getClient();
     if (!client) { console.warn('Backend unavailable — showing tests without progress.'); return null; }
     try {
-      const { data, error } = await client.rpc('get_student_progress', { p_email: email });
+      const { data, error } = await client.rpc('get_student_progress', { p_email: email, ...nameParts(name) });
       if (error) { console.warn('Progress lookup failed', error); return null; }
       const map = {};
       (data || []).forEach(r => { if (r && r.slug) map[r.slug] = r.status; });
@@ -1133,7 +1141,7 @@
     document.getElementById('whoami-initials').textContent = initials(student.name);
     renderTabs();
     renderActivePanel();
-    loadProgress(student.email).then(map => {
+    loadProgress(student.email, student.name).then(map => {
       progressMap = map;
       computeSummary(map);
       decoratePanel(map);
