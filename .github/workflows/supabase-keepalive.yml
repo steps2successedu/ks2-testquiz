@@ -1,0 +1,37 @@
+# Also needs a repo variable SUPABASE_ANON_KEY (Settings > Secrets and variables > Actions > Variables) = the public anon key from start.html.
+# Runs on GitHub's servers every day, so it doesn't need the Mac.
+# One harmless READ on the live S2S database (made-up email, returns []).
+# If it fails (for example the project is paused), the run goes red and GitHub emails the repo owner.
+# The anon key (repo variable SUPABASE_ANON_KEY) is already public in the live pages; it can only call the SECURITY DEFINER functions.
+
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 23 * * *"   # 23:17 UTC = 07:17 Perth, daily
+  workflow_dispatch: {}
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Auth health and harmless database read
+        env:
+          URL: https://zjqykodcpvzxesvdamcc.supabase.co
+          KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: |
+          set -u
+          for attempt in 1 2; do
+            auth=$(curl -s -o /dev/null -w "%{http_code}" "$URL/auth/v1/health" -H "apikey: $KEY")
+            body=$(curl -s -w "|%{http_code}" -X POST "$URL/rest/v1/rpc/get_student_progress" \
+              -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+              -d '{"p_email":"keepalive@example.invalid","p_first_name":"keepalive","p_last_name":"check"}')
+            echo "attempt $attempt: auth=$auth rpc=$body"
+            if [ "$auth" = "200" ] && [ "$body" = "[]|200" ]; then echo "S2S Supabase OK"; exit 0; fi
+            sleep 60
+          done
+          echo "::error::S2S Supabase keep-alive FAILED. Open supabase.com/dashboard, check steps2success-live, press Restore if paused."
+          exit 1
